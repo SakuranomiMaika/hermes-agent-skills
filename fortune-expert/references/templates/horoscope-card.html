@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今日运势</title>
+<style>
+/* ── Reset ── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "WenQuanYi Micro Hei", sans-serif;
+  background: #0f0f1a;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* ── Card Container ── */
+.horoscope-card {
+  width: 380px;
+  max-width: 100%;
+  background: var(--card-bg, linear-gradient(180deg, #1a1830 0%, #12101e 100%));
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  position: relative;
+}
+
+/* ── Top Banner ── */
+.card-banner {
+  background: linear-gradient(135deg, var(--accent-1, #c8a040), var(--accent-2, #ffd700));
+  padding: 28px 24px 22px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.card-banner::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.15) 0%, transparent 60%);
+  pointer-events: none;
+}
+.zodiac-symbol {
+  font-size: 3em;
+  line-height: 1;
+  margin-bottom: 6px;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));
+}
+.zodiac-name {
+  font-size: 1.6em;
+  font-weight: 700;
+  color: var(--text-dark, #1a1040);
+  letter-spacing: 4px;
+}
+.zodiac-date {
+  font-size: 0.8em;
+  color: var(--text-dark-muted, #3a2860);
+  margin-top: 2px;
+  letter-spacing: 1px;
+}
+.date-line {
+  font-size: 0.78em;
+  color: var(--text-dark-muted, #3a2860);
+  margin-top: 8px;
+  letter-spacing: 1px;
+}
+
+/* ── Overall Rating ── */
+.overall-section {
+  padding: 20px 24px 14px;
+  text-align: center;
+  border-bottom: 1px solid #ffffff0a;
+}
+.overall-label {
+  font-size: 0.8em;
+  color: #807080;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.stars {
+  font-size: 1.3em;
+  letter-spacing: 2px;
+}
+.stars .filled { color: #ffd700; }
+.stars .empty { color: #302840; }
+.overall-summary {
+  font-size: 0.85em;
+  color: #a09898;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+/* ── Dimension Ratings ── */
+.dimensions {
+  padding: 14px 24px;
+}
+.dimension-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #ffffff08;
+}
+.dimension-row:last-child { border-bottom: none; }
+.dim-icon {
+  font-size: 1.1em;
+  width: 28px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.dim-name {
+  width: 56px;
+  font-size: 0.85em;
+  color: #b0a8b8;
+  flex-shrink: 0;
+  margin-left: 6px;
+}
+.dim-stars {
+  flex: 1;
+  font-size: 0.75em;
+  letter-spacing: 1px;
+}
+.dim-stars .filled { color: #ffd700; }
+.dim-stars .empty { color: #302840; }
+.dim-text {
+  flex: 2.5;
+  font-size: 0.78em;
+  color: #908898;
+  line-height: 1.5;
+  padding-left: 10px;
+}
+
+/* ── Lucky Section ── */
+.lucky-section {
+  padding: 14px 24px;
+  background: #ffffff05;
+  margin: 0 12px;
+  border-radius: 12px;
+}
+.lucky-title {
+  font-size: 0.78em;
+  color: #807080;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.lucky-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.lucky-item {
+  text-align: center;
+}
+.lucky-icon { font-size: 1.1em; margin-bottom: 3px; }
+.lucky-label {
+  font-size: 0.65em;
+  color: #706070;
+  letter-spacing: 1px;
+}
+.lucky-value {
+  font-size: 0.82em;
+  color: #c8b8c8;
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+/* ── Tips Section ── */
+.tips-section {
+  padding: 16px 24px 20px;
+}
+.tips-title {
+  font-size: 0.78em;
+  color: #807080;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.tip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tip-num {
+  font-size: 0.7em;
+  color: var(--accent-1, #c8a040);
+  background: var(--accent-1-bg, #c8a04018);
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.tip-text {
+  font-size: 0.8em;
+  color: #a098a8;
+  line-height: 1.5;
+}
+
+/* ── Footer ── */
+.card-footer {
+  padding: 14px 24px 18px;
+  text-align: center;
+  border-top: 1px solid #ffffff08;
+}
+.footer-blessing {
+  font-size: 0.82em;
+  color: #807088;
+  line-height: 1.5;
+}
+.footer-disclaimer {
+  font-size: 0.65em;
+  color: #504050;
+  margin-top: 8px;
+}
+
+/* ── Element-based accent colors ── */
+/* Fire: Aries, Leo, Sagittarius */
+[data-element="fire"] {
+  --accent-1: #e04020;
+  --accent-2: #ff6040;
+  --text-dark: #fff;
+  --text-dark-muted: #ffcccc;
+  --accent-1-bg: #e0402018;
+}
+/* Earth: Taurus, Virgo, Capricorn */
+[data-element="earth"] {
+  --accent-1: #4a8c3f;
+  --accent-2: #6ab85a;
+  --text-dark: #fff;
+  --text-dark-muted: #ccffcc;
+  --accent-1-bg: #4a8c3f18;
+}
+/* Air: Gemini, Libra, Aquarius */
+[data-element="air"] {
+  --accent-1: #3a7cc8;
+  --accent-2: #5aa0e8;
+  --text-dark: #fff;
+  --text-dark-muted: #cce0ff;
+  --accent-1-bg: #3a7cc818;
+}
+/* Water: Cancer, Scorpio, Pisces */
+[data-element="water"] {
+  --accent-1: #6a4aa0;
+  --accent-2: #9070d0;
+  --text-dark: #fff;
+  --text-dark-muted: #e0ccff;
+  --accent-1-bg: #6a4aa018;
+}
+
+/* ── Mobile ── */
+@media (max-width: 420px) {
+  .horoscope-card { border-radius: 16px; }
+  .card-banner { padding: 22px 18px 18px; }
+  .zodiac-symbol { font-size: 2.4em; }
+  .zodiac-name { font-size: 1.3em; }
+  .dimensions { padding: 10px 18px; }
+  .lucky-section { margin: 0 8px; padding: 12px 16px; }
+  .tips-section { padding: 12px 18px 16px; }
+  .dim-text { font-size: 0.72em; }
+}
+</style>
+</head>
+<body>
+
+<div class="horoscope-card" id="card" data-element="earth">
+
+  <!-- Banner -->
+  <div class="card-banner">
+    <div class="zodiac-symbol" id="zodiacSymbol">♉</div>
+    <div class="zodiac-name" id="zodiacName">金牛座</div>
+    <div class="zodiac-date" id="zodiacDate">4.20 — 5.20</div>
+    <div class="date-line" id="dateLine">2026年6月6日 · 周五</div>
+  </div>
+
+  <!-- Overall -->
+  <div class="overall-section">
+    <div class="overall-label">今 日 运 势</div>
+    <div class="stars" id="overallStars"></div>
+    <div class="overall-summary" id="overallSummary"></div>
+  </div>
+
+  <!-- Dimensions -->
+  <div class="dimensions" id="dimensions"></div>
+
+  <!-- Lucky -->
+  <div class="lucky-section">
+    <div class="lucky-title">✦ 幸运指引 ✦</div>
+    <div class="lucky-grid">
+      <div class="lucky-item">
+        <div class="lucky-icon">🎨</div>
+        <div class="lucky-label">幸运色</div>
+        <div class="lucky-value" id="luckyColor"></div>
+      </div>
+      <div class="lucky-item">
+        <div class="lucky-icon">🔢</div>
+        <div class="lucky-label">幸运数字</div>
+        <div class="lucky-value" id="luckyNumber"></div>
+      </div>
+      <div class="lucky-item">
+        <div class="lucky-icon">🧭</div>
+        <div class="lucky-label">幸运方向</div>
+        <div class="lucky-value" id="luckyDirection"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tips -->
+  <div class="tips-section">
+    <div class="tips-title">💡 今日贴士</div>
+    <div id="tipsList"></div>
+  </div>
+
+  <!-- Footer -->
+  <div class="card-footer">
+    <div class="footer-blessing" id="blessing"></div>
+    <div class="footer-disclaimer">🌙 以上内容仅供娱乐参考，你的努力才是最大的好运。</div>
+  </div>
+
+</div>
+
+<!--
+  ════════════════════════════════════════════
+  DATA INJECTION: AI fills this JSON when
+  generating the horoscope page.
+  ════════════════════════════════════════════
+-->
+<script id="horoscope-data" type="application/json">
+{
+  "zodiac": {
+    "symbol": "♉",
+    "name": "金牛座",
+    "date_range": "4.20 — 5.20",
+    "element": "earth"
+  },
+  "date": "2026年6月6日 · 周五",
+  "overall": {
+    "stars": 4,
+    "summary": "今天整体能量平稳偏高，适合处理积压已久的事务，下午可能有一个小惊喜。"
+  },
+  "dimensions": [
+    {
+      "icon": "💕",
+      "name": "感情",
+      "stars": 4,
+      "text": "留意那个经常在茶水间碰到的人，今天可能有一句不经意的话让你心动。"
+    },
+    {
+      "icon": "💼",
+      "name": "事业",
+      "stars": 3,
+      "text": "上午适合专注处理文件，下午 2-4 点可能有个会议需要你临时发言，提前准备一下。"
+    },
+    {
+      "icon": "💰",
+      "name": "财运",
+      "stars": 5,
+      "text": "正财稳，偏财也有小机会。中午点外卖时留意一下优惠券，可能省下一杯咖啡钱。"
+    },
+    {
+      "icon": "🏥",
+      "name": "健康",
+      "stars": 3,
+      "text": "注意颈椎和眼睛，下午 3 点起来走两步，顺便喝杯温水。"
+    }
+  ],
+  "lucky": {
+    "color": "粉色",
+    "number": "9",
+    "direction": "东南"
+  },
+  "tips": [
+    "上午把最重要的事做完，下午留给自己",
+    "遇到选择困难时，选那个让你更放松的选项",
+    "给很久没联系的朋友发条消息"
+  ],
+  "blessing": "今天也是值得认真过的一天 ✨"
+}
+</script>
+
+<script>
+const data = JSON.parse(document.getElementById('horoscope-data').textContent);
+
+// Set element-based theme
+const card = document.getElementById('card');
+card.dataset.element = data.zodiac.element;
+
+// Banner
+document.getElementById('zodiacSymbol').textContent = data.zodiac.symbol;
+document.getElementById('zodiacName').textContent = data.zodiac.name;
+document.getElementById('zodiacDate').textContent = data.zodiac.date_range;
+document.getElementById('dateLine').textContent = data.date;
+
+// Overall stars
+document.getElementById('overallStars').innerHTML = renderStars(data.overall.stars);
+document.getElementById('overallSummary').textContent = data.overall.summary;
+
+// Dimensions
+const dimsEl = document.getElementById('dimensions');
+data.dimensions.forEach(d => {
+  const row = document.createElement('div');
+  row.className = 'dimension-row';
+  row.innerHTML = `
+    <div class="dim-icon">${d.icon}</div>
+    <div class="dim-name">${d.name}</div>
+    <div class="dim-stars">${renderStarsSmall(d.stars)}</div>
+    <div class="dim-text">${d.text}</div>
+  `;
+  dimsEl.appendChild(row);
+});
+
+// Lucky
+document.getElementById('luckyColor').textContent = data.lucky.color;
+document.getElementById('luckyNumber').textContent = data.lucky.number;
+document.getElementById('luckyDirection').textContent = data.lucky.direction;
+
+// Tips
+const tipsEl = document.getElementById('tipsList');
+data.tips.forEach((t, i) => {
+  const item = document.createElement('div');
+  item.className = 'tip-item';
+  item.innerHTML = `
+    <div class="tip-num">${i + 1}</div>
+    <div class="tip-text">${t}</div>
+  `;
+  tipsEl.appendChild(item);
+});
+
+// Blessing
+document.getElementById('blessing').textContent = data.blessing;
+
+// ── Helpers ──
+function renderStars(n) {
+  let html = '';
+  for (let i = 0; i < 5; i++) {
+    html += i < n
+      ? '<span class="filled">★</span>'
+      : '<span class="empty">★</span>';
+  }
+  return html;
+}
+function renderStarsSmall(n) {
+  let html = '';
+  for (let i = 0; i < 5; i++) {
+    html += i < n
+      ? '<span class="filled">★</span>'
+      : '<span class="empty">★</span>';
+  }
+  return html;
+}
+</script>
+</body>
+</html>
